@@ -1,81 +1,220 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Courtside Stats</title>
+
 <style>
-body{font-family:Arial;background:#f5f5f5;padding:15px}
-.container{max-width:500px;margin:auto}
-.card{background:white;padding:12px;border-radius:10px;margin:10px 0}
-.row{display:flex;justify-content:space-between;align-items:center}
-button{padding:10px 14px;font-size:20px}
-.value{font-size:24px;font-weight:bold;padding:0 15px}
-h1{text-align:center;color:#1f4e78}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f5f5;
+    padding:15px;
+    margin:0;
+}
+
+.container{
+    max-width:550px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#1f4e78;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    box-sizing:border-box;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:15px;
+    margin:10px 0;
+    box-shadow:0 2px 4px rgba(0,0,0,.08);
+}
+
+.positive{
+    border-left:6px solid #4CAF50;
+}
+
+.negative{
+    border-left:6px solid #E53935;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.value{
+    font-size:26px;
+    font-weight:bold;
+    min-width:40px;
+    text-align:center;
+}
+
+button{
+    padding:10px 14px;
+    font-size:20px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    background:white;
+    touch-action:manipulation;
+}
+
+.info{
+    font-size:12px;
+    padding:4px 8px;
+    margin-left:8px;
+}
+
+.reset{
+    width:100%;
+    margin-top:15px;
+    background:#1f4e78;
+    color:white;
+    border:none;
+}
+
+#help{
+    display:none;
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    margin-top:10px;
+}
+
 </style>
 </head>
+
 <body>
 
 <div class="container">
 
 <h1>🏀 Courtside Stats</h1>
 
-<input placeholder="Player Name" style="width:100%;padding:10px;margin:5px 0;">
-<input placeholder="Opponent" style="width:100%;padding:10px;margin:5px 0;">
-<input placeholder="Location" style="width:100%;padding:10px;margin:5px 0;">
+<input placeholder="Date Played">
+<input placeholder="Player Name">
+<input placeholder="Team">
+<input placeholder="Opponent">
+<input placeholder="Location">
 
 <div id="stats"></div>
+
+<div id="help"></div>
+
+<button class="reset" onclick="resetGame()">
+Reset Game
+</button>
 
 </div>
 
 <script>
 
-const statNames=[
-"Points",
-"Rebounds",
-"Assists",
-"Steals",
-"Blocks",
-"Turnovers",
-"Fouls"
+const explanations={
+Points:"Total points scored by the player.",
+Rebounds:"Getting possession after a missed shot.",
+Assists:"A pass that directly leads to a basket.",
+Steals:"Taking the ball away from the other team.",
+Blocks:"Stopping an opponent's shot.",
+Turnovers:"Losing possession of the ball.",
+Fouls:"Personal fouls committed."
+};
+
+const stats=[
+{ name:'Points', type:'positive'},
+{ name:'Rebounds', type:'positive'},
+{ name:'Assists', type:'positive'},
+{ name:'Steals', type:'positive'},
+{ name:'Blocks', type:'positive'},
+{ name:'Turnovers', type:'negative'},
+{ name:'Fouls', type:'negative'}
 ];
 
-const stats=document.getElementById("stats");
+const statsContainer=document.getElementById('stats');
+const counters=[];
 
-statNames.forEach(name=>{
+stats.forEach((stat,index)=>{
 
 let count=0;
 
-const card=document.createElement("div");
-card.className="card";
+const card=document.createElement('div');
+card.className=`card ${stat.type}`;
 
 card.innerHTML=`
 <div class="row">
-<strong>${name}</strong>
 <div>
-<button class="minus">-</button>
-<span class="value">0</span>
-<button class="plus">+</button>
+<strong>${stat.name}</strong>
+<button class="info" onclick="showHelp('${stat.name}')">ⓘ</button>
+</div>
+
+<div>
+<button onclick="changeStat(${index},-1)">-</button>
+<span class="value" id="value${index}">0</span>
+<button onclick="changeStat(${index},1)">+</button>
 </div>
 </div>
 `;
 
-const value=card.querySelector(".value");
+statsContainer.appendChild(card);
 
-card.querySelector(".plus").onclick=()=>{
-count++;
-value.textContent=count;
-};
-
-card.querySelector(".minus").onclick=()=>{
-if(count>0){
-count--;
-value.textContent=count;
-}
-};
-
-stats.appendChild(card);
+counters.push({
+count:0
+});
 
 });
+
+function changeStat(index,change){
+
+counters[index].count += change;
+
+if(counters[index].count < 0){
+counters[index].count = 0;
+}
+
+document.getElementById(
+'value'+index
+).innerText=counters[index].count;
+
+}
+
+function showHelp(stat){
+
+const help=document.getElementById('help');
+
+help.style.display='block';
+
+help.innerHTML=
+'<strong>'+stat+'</strong><br><br>'+
+explanations[stat];
+
+}
+
+function resetGame(){
+
+if(confirm('Reset all stats?')){
+
+counters.forEach((item,index)=>{
+
+item.count=0;
+
+document.getElementById(
+'value'+index
+).innerText='0';
+
+});
+
+}
+
+}
 
 </script>
 
