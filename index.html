@@ -5,7 +5,6 @@
 <title>Courtside Stats</title>
 
 <style>
-
 body{
     font-family:Arial,sans-serif;
     background:#f5f5f5;
@@ -58,19 +57,32 @@ input{
     font-size:26px;
     font-weight:bold;
     min-width:40px;
+    display:inline-block;
     text-align:center;
 }
 
 button{
-    padding:10px 14px;
-    font-size:20px;
-    border-radius:8px;
     border:none;
+    border-radius:8px;
     color:white;
     touch-action:manipulation;
+    cursor:pointer;
+}
+
+.plus{
+    background:#4CAF50;
+    padding:10px 14px;
+    font-size:20px;
+}
+
+.minus{
+    background:#E53935;
+    padding:10px 14px;
+    font-size:20px;
 }
 
 .info{
+    background:#1f4e78;
     font-size:12px;
     padding:4px 8px;
     margin-left:8px;
@@ -80,8 +92,8 @@ button{
     width:100%;
     margin-top:15px;
     background:#1f4e78;
-    color:white;
-    border:none;
+    padding:12px;
+    font-size:20px;
 }
 
 #help{
@@ -90,8 +102,8 @@ button{
     padding:15px;
     border-radius:12px;
     margin-top:10px;
+    box-shadow:0 2px 4px rgba(0,0,0,.08);
 }
-
 </style>
 </head>
 
@@ -101,7 +113,7 @@ button{
 
 <h1>🏀 Courtside Stats</h1>
 
-<input placeholder="Date">
+<input type="date">
 <input placeholder="Player Name">
 <input placeholder="Team">
 <input placeholder="Opponent">
@@ -121,30 +133,28 @@ Reset Game
 
 const explanations={
 Points:"Total points scored by the player.",
-Rebounds:"Getting possession after a missed shot.",
+Rebounds:"Gaining possession of the ball after a missed shot.",
 Assists:"A pass that directly leads to a basket.",
 Steals:"Taking the ball away from the other team.",
-Blocks:"Stopping an opponent's shot.",
+Blocks:"Stopping an opponent's shot attempt.",
 Turnovers:"Losing possession of the ball.",
-Fouls:"Personal fouls committed."
+Fouls:"A rule violation resulting in a personal foul."
 };
 
 const stats=[
-{ name:'Points', type:'positive'},
-{ name:'Rebounds', type:'positive'},
-{ name:'Assists', type:'positive'},
-{ name:'Steals', type:'positive'},
-{ name:'Blocks', type:'positive'},
-{ name:'Turnovers', type:'negative'},
-{ name:'Fouls', type:'negative'}
+{name:'Points',type:'positive'},
+{name:'Rebounds',type:'positive'},
+{name:'Assists',type:'positive'},
+{name:'Steals',type:'positive'},
+{name:'Blocks',type:'positive'},
+{name:'Turnovers',type:'negative'},
+{name:'Fouls',type:'negative'}
 ];
 
 const statsContainer=document.getElementById('stats');
 const counters=[];
 
 stats.forEach((stat,index)=>{
-
-let count=0;
 
 const card=document.createElement('div');
 card.className=`card ${stat.type}`;
@@ -157,9 +167,9 @@ card.innerHTML=`
 </div>
 
 <div>
-<button style="background:#E53935;" onclick="changeStat(${index},-1)">-</button>
+<button class="minus" onclick="changeStat(${index},-1)">-</button>
 <span class="value" id="value${index}">0</span>
-<button style="background:#4CAF50;" onclick="changeStat(${index},1)">+</button>
+<button class="plus" onclick="changeStat(${index},1)">+</button>
 </div>
 </div>
 `;
@@ -180,9 +190,8 @@ if(counters[index].count < 0){
 counters[index].count = 0;
 }
 
-document.getElementById(
-'value'+index
-).innerText=counters[index].count;
+document.getElementById('value'+index).innerText =
+counters[index].count;
 
 }
 
@@ -206,11 +215,11 @@ counters.forEach((item,index)=>{
 
 item.count=0;
 
-document.getElementById(
-'value'+index
-).innerText='0';
+document.getElementById('value'+index).innerText='0';
 
 });
+
+document.getElementById('help').style.display='none';
 
 }
 
