@@ -65,8 +65,8 @@ button{
     padding:10px 14px;
     font-size:20px;
     border-radius:8px;
-    border:1px solid #ccc;
-    background:white;
+    border:none;
+    color:white;
     touch-action:manipulation;
 }
 
@@ -101,7 +101,7 @@ button{
 
 <h1>🏀 Courtside Stats</h1>
 
-<input placeholder="Date Played">
+<input placeholder="Date">
 <input placeholder="Player Name">
 <input placeholder="Team">
 <input placeholder="Opponent">
@@ -157,9 +157,9 @@ card.innerHTML=`
 </div>
 
 <div>
-<button onclick="changeStat(${index},-1)">-</button>
+<button style="background:#E53935;" onclick="changeStat(${index},-1)">-</button>
 <span class="value" id="value${index}">0</span>
-<button onclick="changeStat(${index},1)">+</button>
+<button style="background:#4CAF50;" onclick="changeStat(${index},1)">+</button>
 </div>
 </div>
 `;
